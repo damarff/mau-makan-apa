@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="Mau Makan Apa? — random food picker by city. Free, running right in your browser." />
+    <link rel="icon" href="data:," />
+    <title>Mau Makan Apa? — Damar Gumilar</title>
+    <style>
+      @font-face{ font-family:"Poppins"; font-style:normal; font-weight:500; font-display:swap; src:url("assets/fonts/poppins-500.woff2") format("woff2"); }
+      @font-face{ font-family:"Poppins"; font-style:normal; font-weight:600; font-display:swap; src:url("assets/fonts/poppins-600.woff2") format("woff2"); }
+      @font-face{ font-family:"Poppins"; font-style:normal; font-weight:700; font-display:swap; src:url("assets/fonts/poppins-700.woff2") format("woff2"); }
+      @font-face{ font-family:"Poppins"; font-style:normal; font-weight:800; font-display:swap; src:url("assets/fonts/poppins-800.woff2") format("woff2"); }
+      :root {
+        --ink: #111111;
+        --muted: #666666;
+        --paper: #ffffff;
+        --line: #111111;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.5;
+      }
+      .wrap {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 52px 24px 48px;
+      }
+
+      /* ---------- Header ---------- */
+      .header-top {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        margin-bottom: 24px;
+      }
+      .lang-switch { display: inline-flex; gap: 8px; }
+      .lang-btn {
+        appearance: none;
+        -webkit-appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        min-width: 56px;
+        padding: 8px 18px;
+        border-radius: 999px;
+        border: 2px solid var(--line);
+        background: var(--paper);
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+      }
+      .lang-btn:active { transform: scale(0.97); }
+      .lang-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+      .lang-btn.is-active { background: var(--ink); color: #ffffff; }
+      h1 {
+        font-size: clamp(2.2rem, 7vw, 3.4rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.08;
+        margin: 0 0 12px;
+      }
+      .subtitle {
+        font-size: clamp(1rem, 2.6vw, 1.15rem);
+        font-weight: 500;
+        color: var(--muted);
+        margin: 0 0 32px;
+        max-width: 34em;
+      }
+
+      /* ---------- Sections ---------- */
+      section { margin-bottom: 28px; }
+      .section-label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin: 0 0 10px;
+      }
+      .pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .pill {
+        appearance: none;
+        -webkit-appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 8px 18px;
+        border-radius: 999px;
+        border: 2px solid var(--line);
+        background: var(--paper);
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+      }
+      .pill:active { transform: scale(0.97); }
+      .pill:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+      .pill.is-active { background: var(--ink); color: #ffffff; }
+      .loc-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+      .loc-status {
+        font-size: 0.92rem;
+        color: var(--muted);
+        font-weight: 500;
+        margin: 0;
+      }
+      .loc-status strong { color: var(--ink); }
+
+      /* ---------- Result card ---------- */
+      .result {
+        border: 2px solid var(--line);
+        border-radius: 20px;
+        padding: 30px 28px;
+        text-align: center;
+      }
+      .dish-name {
+        font-size: clamp(1.9rem, 6.5vw, 2.9rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        margin: 4px 0 10px;
+        min-height: 1.3em;
+      }
+      .dish-desc {
+        color: var(--muted);
+        font-size: 1rem;
+        font-weight: 500;
+        margin: 0 0 14px;
+        min-height: 1.5em;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        margin-bottom: 22px;
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        min-height: 30px;
+        padding: 4px 14px;
+        border-radius: 999px;
+        border: 2px solid var(--line);
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+      }
+      .tag.is-solid { background: var(--ink); color: #ffffff; }
+      .pick-btn {
+        appearance: none;
+        -webkit-appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 60px;
+        min-width: 220px;
+        padding: 14px 40px;
+        border-radius: 999px;
+        border: 2px solid var(--line);
+        background: var(--ink);
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 1.25rem;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+        cursor: pointer;
+        transition: transform 0.15s ease, background 0.15s ease;
+      }
+      .pick-btn:hover { background: #000000; }
+      .pick-btn:active { transform: scale(0.97); }
+      .pick-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+      .pick-btn:disabled { opacity: 0.45; cursor: default; }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 18px;
+      }
+      .btn {
+        appearance: none;
+        -webkit-appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 12px 24px;
+        border-radius: 999px;
+        border: 2px solid var(--line);
+        background: var(--paper);
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 0.95rem;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+      }
+      .btn:active { transform: scale(0.97); }
+      .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+      .btn.is-active { background: var(--ink); color: #ffffff; }
+      .btn:disabled { opacity: 0.45; cursor: default; }
+
+      /* ---------- Favorites ---------- */
+      .fav-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .fav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        padding: 12px 16px;
+      }
+      .fav-name { flex: 1 1 auto; min-width: 0; font-weight: 700; font-size: 1rem; }
+      .fav-desc { color: var(--muted); font-size: 0.88rem; font-weight: 500; }
+      .fav-remove {
+        appearance: none;
+        -webkit-appearance: none;
+        flex: 0 0 auto;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 2px solid var(--line);
+        background: var(--paper);
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 1.1rem;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .fav-remove:active { transform: scale(0.94); }
+      .fav-empty { color: var(--muted); font-size: 0.95rem; margin: 0; }
+
+      /* ---------- Footer ---------- */
+      footer {
+        margin-top: 44px;
+        padding-top: 24px;
+        border-top: 2px solid var(--line);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+      .owner { font-weight: 700; font-size: 0.95rem; }
+      .owner a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+      .owner a:hover { text-decoration-thickness: 2px; }
+      .note { color: var(--muted); font-size: 0.9rem; margin: 0; }
+
+      @media (max-width: 600px) {
+        .wrap { padding: 44px 18px 36px; }
+        .result { padding: 24px 18px; }
+        .pick-btn { width: 100%; min-width: 0; }
+        .btn { flex: 1 1 40%; }
+        footer { flex-direction: column; gap: 4px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .btn, .pill, .lang-btn, .pick-btn { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="header-top">
+          <div class="lang-switch" role="group" aria-label="Language / Bahasa">
+            <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+            <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">ID</button>
+          </div>
+        </div>
+        <h1 id="t-title">What Should I Eat?</h1>
+        <p class="subtitle" id="t-subtitle">Can't decide lunch? Shuffle a dish from your city, then find the place on Maps.</p>
+      </header>
+
+      <main>
+        <section aria-labelledby="t-loc-label">
+          <p class="section-label" id="t-loc-label">Location</p>
+          <div class="loc-row">
+            <button type="button" class="btn" id="btn-loc">Use my location</button>
+            <p class="loc-status" id="loc-status">Location not set — pick a city below.</p>
+          </div>
+          <div class="pills" id="city-pills" style="margin-top: 12px;"></div>
+        </section>
+
+        <section aria-labelledby="t-cat-label">
+          <p class="section-label" id="t-cat-label">Category</p>
+          <div class="pills" id="cat-pills"></div>
+        </section>
+
+        <section aria-label="Result">
+          <div class="result">
+            <div class="dish-name" id="dish-name">?</div>
+            <p class="dish-desc" id="dish-desc">Press Shuffle and let fate decide.</p>
+            <div class="tags" id="dish-tags"></div>
+            <button type="button" class="pick-btn" id="btn-pick">Shuffle!</button>
+            <div class="actions">
+              <a class="btn" id="btn-maps" href="https://www.google.com/maps/search/?api=1&amp;query=rumah+makan" target="_blank" rel="noopener">Find it on Maps</a>
+              <button type="button" class="btn" id="btn-save" disabled>Save to favorites</button>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="t-fav-label">
+          <p class="section-label" id="t-fav-label">Favorites</p>
+          <ul class="fav-list" id="fav-list"></ul>
+          <p class="fav-empty" id="fav-empty">No favorites yet. Save a dish you like.</p>
+          <div class="actions" style="justify-content: flex-start; margin-top: 12px;">
+            <button type="button" class="btn" id="btn-fav-pick" disabled>Shuffle from favorites</button>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <span class="owner">Damar Gumilar · <a href="https://github.com/damarff">github.com/damarff</a></span>
+        <p class="note" id="t-footer-note">Dish lists are hand-written, not live restaurant data. Place search uses Google Maps.</p>
+      </footer>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ---------- Data: dish = {n: name (ID), c: category, d: desc ID, e: desc EN} ---------- */
+      var CITIES = {
+        "umum": { "label": "Umum", "dishes": [
+          { "n": "Nasi Goreng", "c": "nasi", "d": "Nasi digoreng kecap, telur, dan ayam suwir.", "e": "Fried rice with sweet soy sauce, egg, and shredded chicken." },
+          { "n": "Mie Ayam", "c": "mie", "d": "Mie kuning dengan ayam kecap dan sawi hijau.", "e": "Yellow noodles with soy chicken and mustard greens." },
+          { "n": "Bakso", "c": "berkuah", "d": "Bola daging sapi dalam kuah kaldu panas.", "e": "Beef meatballs in hot broth." },
+          { "n": "Soto Ayam", "c": "berkuah", "d": "Soto ayam kuning dengan soun dan telur rebus.", "e": "Yellow chicken soup with vermicelli and boiled egg." },
+          { "n": "Ayam Geprek", "c": "nasi", "d": "Ayam goreng crispy digeprek sambal bawang.", "e": "Crispy fried chicken smashed with garlic chili." },
+          { "n": "Nasi Padang", "c": "nasi", "d": "Nasi dengan rendang, sayur singkong, dan sambal.", "e": "Rice with rendang, cassava leaves, and chili." },
+          { "n": "Sate Ayam", "c": "bakar", "d": "Sate ayam bumbu kacang, pakai lontong.", "e": "Chicken satay with peanut sauce, served with rice cake." },
+          { "n": "Rawon", "c": "berkuah", "d": "Sup daging berkuah hitam dari kluwek.", "e": "Black beef soup made with kluwek nuts." },
+          { "n": "Nasi Uduk", "c": "nasi", "d": "Nasi gurih santan dengan ayam goreng dan sambal.", "e": "Fragrant coconut rice with fried chicken and chili." },
+          { "n": "Mie Goreng", "c": "mie", "d": "Mie goreng kecap dengan telur dan sayuran.", "e": "Stir-fried noodles with soy sauce, egg, and vegetables." },
+          { "n": "Ayam Bakar", "c": "bakar", "d": "Ayam bakar kecap dengan sambal dan lalapan.", "e": "Grilled chicken with sweet soy, chili, and raw vegetables." },
+          { "n": "Pecel Lele", "c": "nasi", "d": "Lele goreng dengan nasi, sambal, dan lalapan.", "e": "Fried catfish with rice, chili, and raw vegetables." },
+          { "n": "Nasi Kuning", "c": "nasi", "d": "Nasi kuning gurih dengan ayam dan telur.", "e": "Yellow turmeric rice with chicken and egg." },
+          { "n": "Bubur Ayam", "c": "berkuah", "d": "Bubur nasi dengan ayam suwir dan kerupuk.", "e": "Chicken rice porridge with shredded chicken and crackers." },
+          { "n": "Batagor", "c": "jajanan", "d": "Bakso tahu goreng dengan saus kacang.", "e": "Fried fish dumplings with peanut sauce." }
+        ] },
+        "batulicin": { "label": "Batulicin", "dishes": [
+          { "n": "Soto Banjar", "c": "berkuah", "d": "Soto ayam Banjar berkuah bening, pakai ketupat.", "e": "Banjar chicken soup in clear broth, served with rice cake." },
+          { "n": "Ikan Bakar", "c": "bakar", "d": "Ikan segar pesisir dibakar arang, sambal kecap.", "e": "Fresh coastal fish grilled over charcoal, soy chili." },
+          { "n": "Nasi Kuning Banjar", "c": "nasi", "d": "Nasi kuning Banjar dengan ayam masak habang.", "e": "Banjar yellow rice with red-spiced chicken." },
+          { "n": "Ayam Masak Habang", "c": "nasi", "d": "Ayam bumbu habang khas Banjar, pedas manis.", "e": "Chicken in Banjar red spice, spicy and sweet." },
+          { "n": "Ketupat Kandangan", "c": "nasi", "d": "Ketupat dengan ikan gabus kuah santan.", "e": "Rice cake with snakehead fish in coconut curry." },
+          { "n": "Sate Ikan Gabus", "c": "bakar", "d": "Sate ikan gabus bumbu kacang khas Kalsel.", "e": "Snakehead fish satay with peanut sauce." }
+        ] },
+        "banjarmasin": { "label": "Banjarmasin", "dishes": [
+          { "n": "Mie Bancir", "c": "mie", "d": "Mie khas Banjarmasin, kuah kental dan telur bebek.", "e": "Banjarmasin noodles in thick broth with duck egg." },
+          { "n": "Lontong Orari", "c": "nasi", "d": "Lontong dengan ikan gabus dan kuah santan.", "e": "Rice cake with snakehead fish in coconut broth." },
+          { "n": "Nasi Itik", "c": "nasi", "d": "Nasi dengan itik masak habang khas Banjar.", "e": "Rice with duck in Banjar red spice." },
+          { "n": "Ikan Patin Bakar", "c": "bakar", "d": "Patin bakar dengan sambal dan lalapan.", "e": "Grilled catfish with chili and raw vegetables." },
+          { "n": "Soto Banjar", "c": "berkuah", "d": "Soto ayam Banjar berkuah bening, pakai ketupat.", "e": "Banjar chicken soup in clear broth, served with rice cake." },
+          { "n": "Ketupat Kandangan", "c": "nasi", "d": "Ketupat dengan ikan gabus kuah santan.", "e": "Rice cake with snakehead fish in coconut curry." },
+          { "n": "Ayam Masak Habang", "c": "nasi", "d": "Ayam bumbu habang khas Banjar, pedas manis.", "e": "Chicken in Banjar red spice, spicy and sweet." },
+          { "n": "Nasi Kuning Banjar", "c": "nasi", "d": "Nasi kuning Banjar dengan ayam masak habang.", "e": "Banjar yellow rice with red-spiced chicken." }
+        ] },
+        "banjarbaru": { "label": "Banjarbaru", "dishes": [
+          { "n": "Soto Banjar", "c": "berkuah", "d": "Soto ayam Banjar berkuah bening, pakai ketupat.", "e": "Banjar chicken soup in clear broth, served with rice cake." },
+          { "n": "Ketupat Kandangan", "c": "nasi", "d": "Ketupat dengan ikan gabus kuah santan.", "e": "Rice cake with snakehead fish in coconut curry." },
+          { "n": "Ikan Bakar", "c": "bakar", "d": "Ikan segar dibakar arang, sambal kecap.", "e": "Fresh fish grilled over charcoal, soy chili." },
+          { "n": "Ayam Masak Habang", "c": "nasi", "d": "Ayam bumbu habang khas Banjar, pedas manis.", "e": "Chicken in Banjar red spice, spicy and sweet." },
+          { "n": "Nasi Kuning Banjar", "c": "nasi", "d": "Nasi kuning Banjar dengan ayam masak habang.", "e": "Banjar yellow rice with red-spiced chicken." },
+          { "n": "Mie Bancir", "c": "mie", "d": "Mie khas Banjar, kuah kental dan telur bebek.", "e": "Banjar noodles in thick broth with duck egg." }
+        ] },
+        "jakarta": { "label": "Jakarta", "dishes": [
+          { "n": "Soto Betawi", "c": "berkuah", "d": "Soto daging kuah santan dan susu, khas Betawi.", "e": "Betawi beef soup in coconut milk broth." },
+          { "n": "Nasi Goreng Kambing", "c": "nasi", "d": "Nasi goreng kambing dengan acar dan emping.", "e": "Goat fried rice with pickles and crackers." },
+          { "n": "Kerak Telor", "c": "jajanan", "d": "Telur dan ketan khas Betawi, gurih renyah.", "e": "Betawi egg and sticky rice omelette, savory and crisp." },
+          { "n": "Ketoprak", "c": "jajanan", "d": "Tahu, bihun, dan lontong saus kacang.", "e": "Tofu, vermicelli, and rice cake in peanut sauce." },
+          { "n": "Gado-Gado", "c": "jajanan", "d": "Sayur rebus, telur, tahu, dan saus kacang.", "e": "Blanched vegetables, egg, tofu, and peanut sauce." },
+          { "n": "Sate Taichan", "c": "bakar", "d": "Sate ayam polos dengan sambal dan jeruk nipis.", "e": "Plain chicken satay with chili and lime." }
+        ] },
+        "bandung": { "label": "Bandung", "dishes": [
+          { "n": "Mie Kocok", "c": "mie", "d": "Mie kuah kaldu sapi dengan kikil khas Bandung.", "e": "Bandung beef broth noodles with tendon." },
+          { "n": "Batagor", "c": "jajanan", "d": "Bakso tahu goreng dengan saus kacang.", "e": "Fried fish dumplings with peanut sauce." },
+          { "n": "Siomay", "c": "jajanan", "d": "Siomay ikan kukus dengan saus kacang.", "e": "Steamed fish dumplings with peanut sauce." },
+          { "n": "Seblak", "c": "berkuah", "d": "Kerupuk dan mie kuah pedas khas Bandung.", "e": "Crackers and noodles in spicy Bandung broth." },
+          { "n": "Nasi Timbel", "c": "nasi", "d": "Nasi dibungkus daun pisang dengan ayam dan tahu.", "e": "Rice wrapped in banana leaf with chicken and tofu." },
+          { "n": "Soto Bandung", "c": "berkuah", "d": "Soto daging sapi bening dengan lobak.", "e": "Clear beef soup with daikon radish." },
+          { "n": "Mie Yamin", "c": "mie", "d": "Mie manis gurih dengan ayam dan pangsit.", "e": "Sweet savory noodles with chicken and wontons." }
+        ] },
+        "yogyakarta": { "label": "Yogyakarta", "dishes": [
+          { "n": "Gudeg", "c": "nasi", "d": "Nangka muda manis dengan ayam dan telur.", "e": "Sweet young jackfruit with chicken and egg." },
+          { "n": "Sate Klathak", "c": "bakar", "d": "Sate kambing muda dengan tusuk jeruji besi.", "e": "Young goat satay grilled on iron skewers." },
+          { "n": "Bakmi Jawa", "c": "mie", "d": "Mie Jawa kuah atau goreng, dimasak arang.", "e": "Javanese noodles, soup or fried, cooked over charcoal." },
+          { "n": "Nasi Kucing", "c": "nasi", "d": "Nasi porsi kecil dengan oseng dan sate usus.", "e": "Small rice portion with stir-fry and intestine satay." },
+          { "n": "Oseng Mercon", "c": "nasi", "d": "Oseng daging super pedas khas Jogja.", "e": "Super spicy stir-fried beef from Jogja." },
+          { "n": "Bakpia", "c": "jajanan", "d": "Kue isi kacang hijau khas Jogja.", "e": "Mung bean filled pastry from Jogja." },
+          { "n": "Tengkleng", "c": "berkuah", "d": "Sup tulang kambing berkuah gurih.", "e": "Savory goat bone soup." }
+        ] },
+        "surabaya": { "label": "Surabaya", "dishes": [
+          { "n": "Rujak Cingur", "c": "jajanan", "d": "Sayur dan cingur sapi saus petis.", "e": "Vegetables and beef snout in shrimp paste sauce." },
+          { "n": "Lontong Balap", "c": "nasi", "d": "Lontong dengan taoge, tahu, dan lentho.", "e": "Rice cake with bean sprouts, tofu, and lentho." },
+          { "n": "Tahu Tek", "c": "jajanan", "d": "Tahu dan telur saus kacang petis.", "e": "Tofu and egg in peanut shrimp-paste sauce." },
+          { "n": "Sate Klopo", "c": "bakar", "d": "Sate daging dengan kelapa parut sangrai.", "e": "Meat satay with roasted grated coconut." },
+          { "n": "Nasi Krawu", "c": "nasi", "d": "Nasi dengan daging suwir dan serundeng.", "e": "Rice with shredded beef and spiced coconut." },
+          { "n": "Rawon", "c": "berkuah", "d": "Sup daging berkuah hitam dari kluwek.", "e": "Black beef soup made with kluwek nuts." },
+          { "n": "Lontong Kupang", "c": "berkuah", "d": "Lontong dengan kupang kecil kuah petis.", "e": "Rice cake with small mussels in shrimp paste broth." }
+        ] },
+        "makassar": { "label": "Makassar", "dishes": [
+          { "n": "Coto Makassar", "c": "berkuah", "d": "Sup daging dan jeroan kuah kacang tanah.", "e": "Beef and offal soup in peanut broth." },
+          { "n": "Konro", "c": "berkuah", "d": "Sup iga sapi berkuah hitam khas Makassar.", "e": "Makassar beef rib soup in dark broth." },
+          { "n": "Pallubasa", "c": "berkuah", "d": "Sup daging dengan kelapa sangrai dan kuning telur.", "e": "Beef soup with roasted coconut and egg yolk." },
+          { "n": "Mie Titi", "c": "mie", "d": "Mie kering Makassar dengan kuah kental.", "e": "Makassar dry noodles with thick broth." },
+          { "n": "Pisang Epe", "c": "jajanan", "d": "Pisang bakar pipih dengan saus gula aren.", "e": "Flattened grilled banana with palm sugar sauce." },
+          { "n": "Ikan Bakar Parape", "c": "bakar", "d": "Ikan bakar bumbu parape khas Makassar.", "e": "Grilled fish in Makassar parape spice." },
+          { "n": "Nasi Kuning", "c": "nasi", "d": "Nasi kuning gurih dengan ayam dan telur.", "e": "Yellow turmeric rice with chicken and egg." }
+        ] }
+      };
+
+      var CITY_ORDER = ["umum", "batulicin", "banjarmasin", "banjarbaru", "jakarta", "bandung", "yogyakarta", "surabaya", "makassar"];
+      var CATS = ["semua", "berkuah", "nasi", "mie", "bakar", "jajanan"];
+      var CITY_ALIASES = {
+        "simpang empat": "batulicin",
+        "batulicin": "batulicin",
+        "tanah bumbu": "batulicin",
+        "banjarmasin": "banjarmasin",
+        "banjarbaru": "banjarbaru",
+        "jakarta": "jakarta",
+        "bandung": "bandung",
+        "yogyakarta": "yogyakarta",
+        "yogya": "yogyakarta",
+        "jogja": "yogyakarta",
+        "surabaya": "surabaya",
+        "makassar": "makassar"
+      };
+
+      var STRINGS = {
+        "en": {
+          "title": "Mau Makan Apa? — Damar Gumilar",
+          "heading": "What Should I Eat?",
+          "subtitle": "Can't decide lunch? Shuffle a dish from your city, then find the place on Maps.",
+          "locLabel": "Location",
+          "locBtn": "Use my location",
+          "locUnset": "Location not set — pick a city below.",
+          "locDetecting": "Detecting your location…",
+          "locFound": "Location: ",
+          "locFoundSuffix": " (detected)",
+          "locDenied": "Location permission denied — pick a city manually.",
+          "locUnavailable": "Location is unavailable — pick a city manually.",
+          "locTimeout": "Location request timed out — pick a city manually.",
+          "locCityUnknown": "City not recognized — using the general list.",
+          "locCityFailed": "City not detected, but coordinates are saved for Maps.",
+          "catLabel": "Category",
+          "cats": { "semua": "All", "berkuah": "Soupy", "nasi": "Rice", "mie": "Noodles", "bakar": "Grilled", "jajanan": "Snacks" },
+          "cityUmum": "General",
+          "dishHint": "Press Shuffle and let fate decide.",
+          "pickBtn": "Shuffle!",
+          "pickingBtn": "Shuffling…",
+          "mapsBtn": "Find it on Maps",
+          "mapsGeneric": "Find food on Maps",
+          "saveBtn": "Save to favorites",
+          "savedBtn": "Saved",
+          "favLabel": "Favorites",
+          "favEmpty": "No favorites yet. Save a dish you like.",
+          "favPickBtn": "Shuffle from favorites",
+          "favRemove": "Remove {name} from favorites",
+          "footerNote": "Dish lists are hand-written, not live restaurant data. Place search uses Google Maps."
+        },
+        "id": {
+          "title": "Mau Makan Apa? — Damar Gumilar",
+          "heading": "Mau Makan Apa?",
+          "subtitle": "Bingung mau makan siang apa? Acak hidangan dari kotamu, terus cari tempatnya di Maps.",
+          "locLabel": "Lokasi",
+          "locBtn": "Pakai lokasiku",
+          "locUnset": "Lokasi belum diatur — pilih kota di bawah.",
+          "locDetecting": "Mendeteksi lokasimu…",
+          "locFound": "Lokasi: ",
+          "locFoundSuffix": " (terdeteksi)",
+          "locDenied": "Izin lokasi ditolak — pilih kota manual.",
+          "locUnavailable": "Lokasi tidak tersedia — pilih kota manual.",
+          "locTimeout": "Permintaan lokasi habis waktu — pilih kota manual.",
+          "locCityUnknown": "Kota tidak dikenali — pakai daftar umum.",
+          "locCityFailed": "Kota tidak terdeteksi, tapi koordinat tersimpan buat Maps.",
+          "catLabel": "Kategori",
+          "cats": { "semua": "Semua", "berkuah": "Berkuah", "nasi": "Nasi", "mie": "Mie", "bakar": "Bakar", "jajanan": "Jajanan" },
+          "cityUmum": "Umum",
+          "dishHint": "Tekan Acak dan biarkan nasib yang menentukan.",
+          "pickBtn": "Acak!",
+          "pickingBtn": "Mengacak…",
+          "mapsBtn": "Cari di Maps",
+          "mapsGeneric": "Cari makanan di Maps",
+          "saveBtn": "Simpan ke favorit",
+          "savedBtn": "Tersimpan",
+          "favLabel": "Favorit",
+          "favEmpty": "Belum ada favorit. Simpan hidangan yang kamu suka.",
+          "favPickBtn": "Acak dari favorit",
+          "favRemove": "Hapus {name} dari favorit",
+          "footerNote": "Daftar makanan ditulis manual, bukan data restoran live. Pencarian tempat memakai Google Maps."
+        }
+      };
+
+      /* ---------- Pure helpers (also used by tests via window.MMA) ---------- */
+      function matchCity(rawName) {
+        if (!rawName) return null;
+        var s = String(rawName).toLowerCase().trim();
+        if (CITY_ALIASES[s]) return CITY_ALIASES[s];
+        var keys = Object.keys(CITY_ALIASES);
+        for (var i = 0; i < keys.length; i++) {
+          if (s.indexOf(keys[i]) !== -1) return CITY_ALIASES[keys[i]];
+        }
+        return null;
+      }
+
+      function findDish(name) {
+        for (var i = 0; i < CITY_ORDER.length; i++) {
+          var list = CITIES[CITY_ORDER[i]].dishes;
+          for (var j = 0; j < list.length; j++) {
+            if (list[j].n === name) return list[j];
+          }
+        }
+        return null;
+      }
+
+      function getPool(cityKey, cat) {
+        var seen = {};
+        var pool = [];
+        function add(list) {
+          for (var i = 0; i < list.length; i++) {
+            var d = list[i];
+            if (seen[d.n]) continue;
+            if (cat && cat !== "semua" && d.c !== cat) continue;
+            seen[d.n] = true;
+            pool.push(d);
+          }
+        }
+        if (cityKey && cityKey !== "umum" && CITIES[cityKey]) add(CITIES[cityKey].dishes);
+        add(CITIES["umum"].dishes);
+        if (pool.length === 0) add(CITIES["umum"].dishes);
+        return pool;
+      }
+
+      function pickFromPool(pool, excludeName) {
+        if (!pool || pool.length === 0) return null;
+        var candidates = pool;
+        if (excludeName && pool.length > 1) {
+          candidates = pool.filter(function (d) { return d.n !== excludeName; });
+        }
+        return candidates[Math.floor(Math.random() * candidates.length)];
+      }
+
+      function buildMapsUrl(dishName, coords, cityLabel) {
+        var q = dishName || "rumah makan";
+        if (coords && typeof coords.lat === "number" && typeof coords.lng === "number") {
+          q += " " + coords.lat + "," + coords.lng;
+        } else if (cityLabel) {
+          q += " " + cityLabel;
+        }
+        return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+      }
+
+      /* ---------- State ---------- */
+      var LANG_KEY = "lang";
+      var FAV_KEY = "mma-favs";
+      var CITY_KEY = "mma-city";
+      var CAT_KEY = "mma-cat";
+      var lang = "en";
+      var city = "umum";
+      var cat = "semua";
+      var coords = null;
+      var detectedCity = null;
+      var currentDish = null;
+      var favorites = [];
+      var picking = false;
+      var pickTimer = null;
+
+      function loadStored() {
+        try {
+          var f = window.localStorage.getItem(FAV_KEY);
+          if (f) favorites = JSON.parse(f) || [];
+        } catch (e) { favorites = []; }
+        try {
+          var c = window.localStorage.getItem(CITY_KEY);
+          if (c && CITIES[c]) city = c;
+        } catch (e) {}
+        try {
+          var k = window.localStorage.getItem(CAT_KEY);
+          if (k && CATS.indexOf(k) !== -1) cat = k;
+        } catch (e) {}
+      }
+      function saveStored() {
+        try {
+          window.localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
+          window.localStorage.setItem(CITY_KEY, city);
+          window.localStorage.setItem(CAT_KEY, cat);
+        } catch (e) {}
+      }
+
+      /* ---------- DOM refs ---------- */
+      var els = {};
+      function grabEls() {
+        els.title = document.getElementById("t-title");
+        els.subtitle = document.getElementById("t-subtitle");
+        els.locLabel = document.getElementById("t-loc-label");
+        els.locBtn = document.getElementById("btn-loc");
+        els.locStatus = document.getElementById("loc-status");
+        els.cityPills = document.getElementById("city-pills");
+        els.catLabel = document.getElementById("t-cat-label");
+        els.catPills = document.getElementById("cat-pills");
+        els.dishName = document.getElementById("dish-name");
+        els.dishDesc = document.getElementById("dish-desc");
+        els.dishTags = document.getElementById("dish-tags");
+        els.pickBtn = document.getElementById("btn-pick");
+        els.mapsBtn = document.getElementById("btn-maps");
+        els.saveBtn = document.getElementById("btn-save");
+        els.favLabel = document.getElementById("t-fav-label");
+        els.favList = document.getElementById("fav-list");
+        els.favEmpty = document.getElementById("fav-empty");
+        els.favPickBtn = document.getElementById("btn-fav-pick");
+        els.footerNote = document.getElementById("t-footer-note");
+        els.langBtns = document.querySelectorAll(".lang-btn");
+      }
+
+      function t(key) { return STRINGS[lang][key]; }
+
+      function cityLabel(key) {
+        if (key === "umum") return t("cityUmum");
+        return CITIES[key].label;
+      }
+
+      function renderCityPills() {
+        els.cityPills.innerHTML = "";
+        CITY_ORDER.forEach(function (key) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "pill" + (city === key ? " is-active" : "");
+          b.setAttribute("data-city", key);
+          b.textContent = cityLabel(key);
+          b.setAttribute("aria-pressed", city === key ? "true" : "false");
+          b.addEventListener("click", function () {
+            city = key;
+            saveStored();
+            renderCityPills();
+            updateMapsLink();
+          });
+          els.cityPills.appendChild(b);
+        });
+      }
+
+      function renderCatPills() {
+        els.catPills.innerHTML = "";
+        CATS.forEach(function (key) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "pill" + (cat === key ? " is-active" : "");
+          b.setAttribute("data-cat", key);
+          b.textContent = t("cats")[key];
+          b.setAttribute("aria-pressed", cat === key ? "true" : "false");
+          b.addEventListener("click", function () {
+            cat = key;
+            saveStored();
+            renderCatPills();
+          });
+          els.catPills.appendChild(b);
+        });
+      }
+
+      function renderDish(dish) {
+        if (!dish) {
+          els.dishName.textContent = "?";
+          els.dishDesc.textContent = t("dishHint");
+          els.dishTags.innerHTML = "";
+          els.saveBtn.disabled = true;
+          els.saveBtn.textContent = t("saveBtn");
+          return;
+        }
+        els.dishName.textContent = dish.n;
+        els.dishDesc.textContent = lang === "id" ? dish.d : dish.e;
+        els.dishTags.innerHTML = "";
+        var tagCat = document.createElement("span");
+        tagCat.className = "tag is-solid";
+        tagCat.textContent = t("cats")[dish.c];
+        els.dishTags.appendChild(tagCat);
+        var tagCity = document.createElement("span");
+        tagCity.className = "tag";
+        tagCity.textContent = cityLabel(city === "umum" ? "umum" : city);
+        els.dishTags.appendChild(tagCity);
+        els.saveBtn.disabled = false;
+        els.saveBtn.textContent = favorites.indexOf(dish.n) !== -1 ? t("savedBtn") : t("saveBtn");
+        els.saveBtn.classList.toggle("is-active", favorites.indexOf(dish.n) !== -1);
+      }
+
+      function updateMapsLink() {
+        var label = city && city !== "umum" ? cityLabel(city) : (detectedCity ? cityLabel(detectedCity) : null);
+        var name = currentDish ? currentDish.n : null;
+        els.mapsBtn.href = buildMapsUrl(name, coords, label);
+        els.mapsBtn.textContent = name ? t("mapsBtn") : t("mapsGeneric");
+      }
+
+      function renderFavs() {
+        els.favList.innerHTML = "";
+        var shown = favorites.map(findDish).filter(Boolean);
+        els.favEmpty.style.display = shown.length ? "none" : "";
+        els.favPickBtn.disabled = shown.length === 0;
+        shown.forEach(function (dish) {
+          var li = document.createElement("li");
+          li.className = "fav-item";
+          var wrap = document.createElement("div");
+          wrap.style.flex = "1 1 auto";
+          wrap.style.minWidth = "0";
+          var nm = document.createElement("div");
+          nm.className = "fav-name";
+          nm.textContent = dish.n;
+          var dc = document.createElement("div");
+          dc.className = "fav-desc";
+          dc.textContent = lang === "id" ? dish.d : dish.e;
+          wrap.appendChild(nm);
+          wrap.appendChild(dc);
+          var rm = document.createElement("button");
+          rm.type = "button";
+          rm.className = "fav-remove";
+          rm.textContent = "×";
+          rm.setAttribute("aria-label", t("favRemove").replace("{name}", dish.n));
+          rm.addEventListener("click", function () {
+            favorites = favorites.filter(function (n) { return n !== dish.n; });
+            saveStored();
+            renderFavs();
+            if (currentDish && currentDish.n === dish.n) renderDish(currentDish);
+          });
+          li.appendChild(wrap);
+          li.appendChild(rm);
+          els.favList.appendChild(li);
+        });
+      }
+
+      function setLocStatus(html) { els.locStatus.innerHTML = html; }
+
+      function detectLocation() {
+        if (!navigator.geolocation) {
+          setLocStatus(t("locUnavailable"));
+          return;
+        }
+        setLocStatus(t("locDetecting"));
+        els.locBtn.disabled = true;
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          coords = { lat: +pos.coords.latitude.toFixed(5), lng: +pos.coords.longitude.toFixed(5) };
+          var url = "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + coords.lat + "&longitude=" + coords.lng + "&localityLanguage=id";
+          var ctrl = new AbortController();
+          var timer = setTimeout(function () { ctrl.abort(); }, 8000);
+          fetch(url, { signal: ctrl.signal }).then(function (r) { return r.json(); }).then(function (data) {
+            clearTimeout(timer);
+            var raw = data.city || data.locality || "";
+            var matched = matchCity(raw);
+            if (matched) {
+              detectedCity = matched;
+              city = matched;
+              saveStored();
+              renderCityPills();
+              setLocStatus(t("locFound") + "<strong>" + cityLabel(matched) + "</strong>" + t("locFoundSuffix"));
+            } else if (raw) {
+              setLocStatus(t("locCityUnknown"));
+            } else {
+              setLocStatus(t("locCityFailed"));
+            }
+            updateMapsLink();
+          }).catch(function () {
+            clearTimeout(timer);
+            setLocStatus(t("locCityFailed"));
+            updateMapsLink();
+          }).finally(function () {
+            els.locBtn.disabled = false;
+          });
+        }, function (err) {
+          els.locBtn.disabled = false;
+          if (err && err.code === 1) setLocStatus(t("locDenied"));
+          else if (err && err.code === 3) setLocStatus(t("locTimeout"));
+          else setLocStatus(t("locUnavailable"));
+        }, { timeout: 10000, maximumAge: 60000 });
+      }
+
+      function shuffle(fromFavs) {
+        if (picking) return;
+        var pool;
+        if (fromFavs) {
+          pool = favorites.map(findDish).filter(Boolean);
+        } else {
+          pool = getPool(city, cat);
+        }
+        if (!pool.length) return;
+        picking = true;
+        els.pickBtn.disabled = true;
+        els.pickBtn.textContent = t("pickingBtn");
+        var finalDish = pickFromPool(pool, currentDish ? currentDish.n : null);
+        var ticks = 0;
+        var total = 12;
+        pickTimer = setInterval(function () {
+          ticks++;
+          var temp = pool[Math.floor(Math.random() * pool.length)];
+          els.dishName.textContent = temp.n;
+          els.dishDesc.textContent = lang === "id" ? temp.d : temp.e;
+          if (ticks >= total) {
+            clearInterval(pickTimer);
+            picking = false;
+            els.pickBtn.disabled = false;
+            els.pickBtn.textContent = t("pickBtn");
+            currentDish = finalDish;
+            renderDish(currentDish);
+            updateMapsLink();
+          }
+        }, 65);
+      }
+
+      function isValidLang(l) { return l === "en" || l === "id"; }
+
+      function getInitialLang() {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var fromUrl = params.get("lang");
+          if (isValidLang(fromUrl)) return fromUrl;
+        } catch (e) {}
+        try {
+          var saved = window.localStorage.getItem(LANG_KEY);
+          if (isValidLang(saved)) return saved;
+        } catch (e) {}
+        return "en";
+      }
+
+      function applyLang(nextLang, save) {
+        if (!isValidLang(nextLang)) nextLang = "en";
+        lang = nextLang;
+        var s = STRINGS[lang];
+        document.documentElement.lang = lang;
+        document.title = s.title;
+        var metaDesc = document.querySelector('meta[name="description"]');
+        if (metaDesc) metaDesc.setAttribute("content", lang === "id"
+          ? "Mau Makan Apa? — pengacak makanan per kota. Gratis, jalan langsung di browser."
+          : "Mau Makan Apa? — random food picker by city. Free, running right in your browser.");
+        els.title.textContent = s.heading;
+        els.subtitle.textContent = s.subtitle;
+        els.locLabel.textContent = s.locLabel;
+        els.locBtn.textContent = s.locBtn;
+        els.catLabel.textContent = s.catLabel;
+        els.pickBtn.textContent = picking ? s.pickingBtn : s.pickBtn;
+        els.favLabel.textContent = s.favLabel;
+        els.favEmpty.textContent = s.favEmpty;
+        els.favPickBtn.textContent = s.favPickBtn;
+        els.footerNote.textContent = s.footerNote;
+        if (!coords && !detectedCity) setLocStatus(s.locUnset);
+        for (var i = 0; i < els.langBtns.length; i++) {
+          var btn = els.langBtns[i];
+          var active = btn.getAttribute("data-lang") === lang;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
+        }
+        renderCityPills();
+        renderCatPills();
+        renderDish(currentDish);
+        renderFavs();
+        updateMapsLink();
+        if (save) {
+          try { window.localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+        }
+      }
+
+      function init() {
+        grabEls();
+        loadStored();
+        var initial = getInitialLang();
+        applyLang(initial, true);
+        updateMapsLink();
+        els.pickBtn.addEventListener("click", function () { shuffle(false); });
+        els.favPickBtn.addEventListener("click", function () { shuffle(true); });
+        els.locBtn.addEventListener("click", detectLocation);
+        els.saveBtn.addEventListener("click", function () {
+          if (!currentDish) return;
+          if (favorites.indexOf(currentDish.n) === -1) {
+            favorites.push(currentDish.n);
+            saveStored();
+            renderFavs();
+            renderDish(currentDish);
+          }
+        });
+        for (var i = 0; i < els.langBtns.length; i++) {
+          els.langBtns[i].addEventListener("click", function () {
+            applyLang(this.getAttribute("data-lang"), true);
+          });
+        }
+      }
+
+      window.MMA = {
+        CITIES: CITIES,
+        CITY_ORDER: CITY_ORDER,
+        CATS: CATS,
+        matchCity: matchCity,
+        findDish: findDish,
+        getPool: getPool,
+        pickFromPool: pickFromPool,
+        buildMapsUrl: buildMapsUrl,
+        getState: function () {
+          return { lang: lang, city: city, cat: cat, coords: coords, detectedCity: detectedCity, currentDish: currentDish ? currentDish.n : null, favorites: favorites.slice() };
+        }
+      };
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    </script>
+  </body>
+</html>
